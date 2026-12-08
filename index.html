@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#6D28D9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="logo-sakuku.png" />
+  <link rel="apple-touch-icon" href="logo-sakuku.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -56,8 +58,10 @@
   <header class="sticky top-0 z-30 bg-[#F6F7FB]/85 backdrop-blur-md border-b border-slate-200/60">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl hero-gradient flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
-          S
+        <!-- Logo SakuKu (dengan fallback otomatis ke huruf S) -->
+        <div class="w-9 h-9 rounded-2xl hero-gradient flex items-center justify-center text-white font-extrabold text-lg shadow-sm overflow-hidden shrink-0">
+          <img src="logo-sakuku.png" alt="Logo SakuKu" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span style="display:none" class="w-full h-full items-center justify-center">S</span>
         </div>
         <div>
           <h1 class="font-extrabold text-base tracking-tight text-slate-900 leading-none">SakuKu</h1>
@@ -91,11 +95,13 @@
     <!-- TAB 1: BERANDA -->
     <div id="view-home" class="space-y-6 animate-fade-up">
 
-      <!-- Kartu Sapaan Profil (2 Baris) -->
+      <!-- Kartu Sapaan Profil (2 Baris + Foto Profil) -->
       <section class="flex items-center justify-between gap-3 bg-white rounded-[24px] p-4 sm:px-5 border border-slate-200/60 shadow-xs">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-sky-500 text-white font-extrabold text-lg flex items-center justify-center shadow-xs shrink-0">
-            A
+          <!-- Foto Profil (dengan fallback otomatis ke huruf A) -->
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-sky-500 text-white font-extrabold text-lg flex items-center justify-center shadow-xs ring-2 ring-brand-100 overflow-hidden shrink-0">
+            <img src="profil.jpg" alt="Foto Abid" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span style="display:none" class="w-full h-full items-center justify-center">A</span>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Hai, Abid</h2>
@@ -409,12 +415,13 @@
     let editingRowNumber = null;
     let deletingRowNumber = null;
 
+    // Konfigurasi gambar ikon tiap bank/e-wallet + cadangan emoji otomatis
     const walletStyles = {
-      myBCA: { bg: "bg-indigo-50", text: "text-indigo-700", icon: "🏦" },
-      SeaBank: { bg: "bg-orange-50", text: "text-orange-700", icon: "⚡" },
-      blu: { bg: "bg-cyan-50", text: "text-cyan-700", icon: "💎" },
-      GoPay: { bg: "bg-sky-50", text: "text-sky-700", icon: "📱" },
-      Tunai: { bg: "bg-emerald-50", text: "text-emerald-700", icon: "💵" }
+      myBCA: { bg: "bg-indigo-50", img: "mybca.png", fallbackIcon: "🏦" },
+      SeaBank: { bg: "bg-orange-50", img: "seabank.png", fallbackIcon: "⚡" },
+      blu: { bg: "bg-cyan-50", img: "blu.png", fallbackIcon: "💎" },
+      GoPay: { bg: "bg-sky-50", img: "gopay.png", fallbackIcon: "📱" },
+      Tunai: { bg: "bg-emerald-50", img: "tunai.png", fallbackIcon: "💵" }
     };
 
     function formatIndoDate(dateStr) {
@@ -612,14 +619,21 @@
       const totalWallets = appData.wallets.length;
 
       grid.innerHTML = appData.wallets.map((w, idx) => {
-        const st = walletStyles[w.dompet] || { bg: "bg-slate-50", text: "text-slate-700", icon: "💳" };
+        const st = walletStyles[w.dompet] || {
+          bg: "bg-slate-50",
+          img: `${w.dompet.toLowerCase()}.png`,
+          fallbackIcon: "💳"
+        };
         const isSelected = filterWallet === w.dompet;
         const isLastOdd = (totalWallets % 2 === 1) && (idx === totalWallets - 1);
 
         return `
           <button onclick="filterByWallet('${w.dompet}')" class="${isLastOdd ? 'col-span-2' : ''} text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
             <div class="flex items-center justify-between w-full">
-              <span class="w-9 h-9 rounded-xl ${st.bg} flex items-center justify-center text-base">${st.icon}</span>
+              <div class="w-10 h-10 rounded-xl ${st.bg} border border-slate-100 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                <img src="${st.img}" alt="${w.dompet}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                <span style="display:none" class="text-base">${st.fallbackIcon}</span>
+              </div>
               ${isSelected ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600">Aktif</span>' : ''}
             </div>
             <div class="mt-3">
