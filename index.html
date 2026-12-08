@@ -91,7 +91,7 @@
     <!-- TAB 1: BERANDA -->
     <div id="view-home" class="space-y-6 animate-fade-up">
 
-      <!-- Grid Atas: Kartu Saldo + 4 Kantong Dompet -->
+      <!-- Grid Atas: Kartu Saldo + Kantong Dompet -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
 
         <!-- Hero Balance Card -->
@@ -108,7 +108,7 @@
             </div>
 
             <div class="flex items-center justify-between">
-              <span id="balanceSubtitle" class="text-xs font-medium text-white/80">SeaBank + GoPay (Harian)</span>
+              <span id="balanceSubtitle" class="text-xs font-medium text-white/80">SeaBank + GoPay + Tunai (Siap Pakai)</span>
               <button onclick="togglePrivacy()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition" title="Sembunyikan/Tampilkan Saldo">
                 <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -135,14 +135,13 @@
           </div>
         </section>
 
-        <!-- 4 Kantong Dompet -->
+        <!-- Kantong Dompet -->
         <section class="md:col-span-6 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3 px-1">
             <h2 class="text-sm font-bold text-slate-800">Kantong Dompet</h2>
             <button onclick="filterByWallet('ALL')" id="clearWalletFilter" class="hidden text-xs font-semibold text-brand-600 hover:underline">Reset Filter</button>
           </div>
           <div id="walletGrid" class="grid grid-cols-2 gap-3 flex-1">
-            <!-- Diisi otomatis via JS -->
             <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
             <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
             <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
@@ -287,6 +286,7 @@
             <select id="inputDari" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500">
               <option value="SeaBank">SeaBank (Harian Utama)</option>
               <option value="GoPay">GoPay (Harian Alternatif)</option>
+              <option value="Tunai">Tunai (Uang Pegangan)</option>
               <option value="myBCA">myBCA (Pos Gaji)</option>
               <option value="blu">blu (Tabungan & Darurat)</option>
             </select>
@@ -297,6 +297,7 @@
             <select id="inputKe" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500">
               <option value="SeaBank">SeaBank (Harian Utama)</option>
               <option value="GoPay">GoPay (Harian Alternatif)</option>
+              <option value="Tunai">Tunai (Uang Pegangan)</option>
               <option value="blu">blu (Tabungan & Darurat)</option>
               <option value="myBCA">myBCA (Pos Gaji)</option>
             </select>
@@ -311,6 +312,7 @@
             <option value="Self-Reward">Self-Reward</option>
             <option value="Kebutuhan Harian">Kebutuhan Harian</option>
             <option value="Transportasi">Transportasi</option>
+            <option value="Tarik Tunai">Tarik Tunai</option>
             <option value="Gaji">Gaji</option>
             <option value="Side Income">Side Income</option>
             <option value="Tabungan">Tabungan</option>
@@ -321,7 +323,7 @@
         <!-- Catatan -->
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5">Catatan Singkat</label>
-          <input type="text" id="inputCatatan" placeholder="Contoh: Kopi pagi sebelum mengajar" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-brand-500" />
+          <input type="text" id="inputCatatan" placeholder="Contoh: Makan siang / Tarik tunai ATM" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-brand-500" />
         </div>
 
         <button type="submit" id="btnSubmitTx" class="w-full py-3.5 rounded-2xl hero-gradient text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-98 transition">
@@ -332,11 +334,10 @@
   </div>
 
   <script>
-    // URL Google Apps Script milikmu sudah terpasang otomatis di sini
     const API_URL = "https://script.google.com/macros/s/AKfycbwl8YN0wN_RJkCwR2g-yLwZ__izmsjo_5Ueh_VpNKD7l-8qXX9Joh4WZ720eoKhh0Hd/exec";
 
     let appData = null;
-    let balanceMode = "siap"; // siap | terkunci | semua
+    let balanceMode = "siap";
     let hideBalance = false;
     let filterType = "ALL";
     let filterWallet = "ALL";
@@ -346,7 +347,8 @@
       myBCA: { bg: "bg-indigo-50", text: "text-indigo-700", badge: "bg-indigo-600", icon: "🏦" },
       SeaBank: { bg: "bg-orange-50", text: "text-orange-700", badge: "bg-orange-500", icon: "⚡" },
       blu: { bg: "bg-cyan-50", text: "text-cyan-700", badge: "bg-cyan-600", icon: "💎" },
-      GoPay: { bg: "bg-sky-50", text: "text-sky-700", badge: "bg-sky-500", icon: "📱" }
+      GoPay: { bg: "bg-sky-50", text: "text-sky-700", badge: "bg-sky-500", icon: "📱" },
+      Tunai: { bg: "bg-emerald-50", text: "text-emerald-700", badge: "bg-emerald-600", icon: "💵" }
     };
 
     function formatRp(num) {
@@ -410,13 +412,13 @@
 
       if (balanceMode === "siap") {
         display.textContent = formatRp(saldoSiapPakai);
-        subtitle.textContent = "SeaBank + GoPay (Siap Pakai)";
+        subtitle.textContent = "SeaBank + GoPay + Tunai (Siap Pakai)";
       } else if (balanceMode === "terkunci") {
         display.textContent = formatRp(saldoTerkunci);
         subtitle.textContent = "myBCA + blu (Gaji & Tabungan)";
       } else {
         display.textContent = formatRp(totalSemua);
-        subtitle.textContent = "Total Seluruh 4 Dompet";
+        subtitle.textContent = `Total Seluruh ${appData.wallets.length} Dompet`;
       }
 
       document.getElementById("miniIncome").textContent = hideBalance ? "+Rp ••••" : `+Rp ${totalPemasukan.toLocaleString("id-ID")}`;
@@ -425,11 +427,15 @@
 
     function renderWallets() {
       const grid = document.getElementById("walletGrid");
-      grid.innerHTML = appData.wallets.map(w => {
+      const totalWallets = appData.wallets.length;
+
+      grid.innerHTML = appData.wallets.map((w, idx) => {
         const st = walletStyles[w.dompet] || { bg: "bg-slate-50", text: "text-slate-700", icon: "💳" };
         const isSelected = filterWallet === w.dompet;
+        const isLastOdd = (totalWallets % 2 === 1) && (idx === totalWallets - 1);
+
         return `
-          <button onclick="filterByWallet('${w.dompet}')" class="text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
+          <button onclick="filterByWallet('${w.dompet}')" class="${isLastOdd ? 'col-span-2' : ''} text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
             <div class="flex items-center justify-between w-full">
               <span class="w-8 h-8 rounded-xl ${st.bg} flex items-center justify-center text-base">${st.icon}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${w.tipe === 'Siap Pakai' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
@@ -537,10 +543,9 @@
       if (bluWallet.saldoSekarang >= expense) {
         insight.textContent = `✨ Mantap! Saldo tabungan di blu (${formatRp(bluWallet.saldoSekarang)}) masih lebih besar daripada total pengeluaranmu sejauh ini.`;
       } else {
-        insight.textContent = `💡 Pengeluaranmu (${formatRp(expense)}) sudah melampaui posisi saldo tabungan blu saat ini. Yuk jaga rem jajan harian di SeaBank & GoPay!`;
+        insight.textContent = `💡 Pengeluaranmu (${formatRp(expense)}) sudah melampaui posisi saldo tabungan blu saat ini. Yuk jaga rem jajan harian di SeaBank, GoPay & Tunai!`;
       }
 
-      // Breakdown Kategori Pengeluaran
       const catMap = {};
       let totalExp = 0;
       appData.transactions.filter(t => t.jenis === "Pengeluaran").forEach(t => {
@@ -576,7 +581,6 @@
       document.getElementById("view-home").classList.toggle("hidden", !isHome);
       document.getElementById("view-analytics").classList.toggle("hidden", isHome);
 
-      // Mobile Nav
       document.getElementById("nav-mob-home").className = isHome
         ? "flex flex-col items-center gap-1 text-brand-600 font-bold text-[11px]"
         : "flex flex-col items-center gap-1 text-slate-400 font-semibold text-[11px]";
@@ -584,7 +588,6 @@
         ? "flex flex-col items-center gap-1 text-brand-600 font-bold text-[11px]"
         : "flex flex-col items-center gap-1 text-slate-400 font-semibold text-[11px]";
 
-      // Desktop Nav
       document.getElementById("nav-desk-home").className = isHome
         ? "px-4 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
         : "px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition";
@@ -697,7 +700,6 @@
       }
     }
 
-    // Jalankan saat halaman dibuka
     fetchData();
   </script>
 </body>
