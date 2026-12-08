@@ -148,7 +148,7 @@
         </div>
       </section>
 
-      <!-- Hero Balance Card (Full Width, Proporsional Kiri-Kanan) -->
+      <!-- Hero Balance Card -->
       <section id="heroBalanceCard" class="sky-malam rounded-[28px] p-5 sm:p-6 text-white shadow-lg shadow-slate-900/15 relative overflow-hidden transition-all duration-500">
         <!-- Ornamen Langit Malam -->
         <div id="skyDecorNight" class="absolute inset-0 night-stars pointer-events-none">
@@ -188,7 +188,7 @@
               </button>
             </div>
 
-            <!-- Pill Nama Bank / Dompet -->
+            <!-- Pill Nama Bank / Dompet (Berwarna Sesuai Logo & Transparan) -->
             <div id="walletPillsContainer" class="flex flex-wrap items-center gap-1.5 mb-2">
               <!-- Diisi otomatis via JS -->
             </div>
@@ -212,18 +212,21 @@
         </div>
       </section>
 
-      <!-- 5 Kantong Dompet Sejajar & Sama Ukuran -->
+      <!-- 5 Kantong Dompet Sejajar 1 Baris (HP Swipeable & Desktop 5 Kolom) -->
       <section>
         <div class="flex items-center justify-between mb-3 px-1">
           <h2 class="text-sm font-bold text-slate-800">Kantong Dompet</h2>
-          <button onclick="filterByWallet('ALL')" id="clearWalletFilter" class="hidden text-xs font-semibold text-brand-600 hover:underline">Reset Filter</button>
+          <div class="flex items-center gap-2">
+            <span id="swipeHint" class="md:hidden text-[11px] text-slate-400 font-medium">Geser &rarr;</span>
+            <button onclick="filterByWallet('ALL')" id="clearWalletFilter" class="hidden text-xs font-semibold text-brand-600 hover:underline">Reset Filter</button>
+          </div>
         </div>
-        <div id="walletGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
-          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
-          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
-          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
-          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+        <div id="walletGrid" class="flex md:grid md:grid-cols-5 gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
+          <div class="w-[138px] sm:w-[156px] md:w-auto shrink-0 bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="w-[138px] sm:w-[156px] md:w-auto shrink-0 bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="w-[138px] sm:w-[156px] md:w-auto shrink-0 bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="w-[138px] sm:w-[156px] md:w-auto shrink-0 bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="w-[138px] sm:w-[156px] md:w-auto shrink-0 bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
         </div>
       </section>
 
@@ -460,12 +463,38 @@
     let editingRowNumber = null;
     let deletingRowNumber = null;
 
+    // Warna ikon kartu + warna pill semi-transparan sesuai logo tiap bank/e-wallet
     const walletStyles = {
-      myBCA: { bg: "bg-indigo-50", img: "mybca.png", fallbackIcon: "🏦" },
-      SeaBank: { bg: "bg-orange-50", img: "seabank.png", fallbackIcon: "⚡" },
-      blu: { bg: "bg-cyan-50", img: "blu.png", fallbackIcon: "💎" },
-      GoPay: { bg: "bg-sky-50", img: "gopay.png", fallbackIcon: "📱" },
-      Tunai: { bg: "bg-emerald-50", img: "tunai.png", fallbackIcon: "💵" }
+      myBCA: {
+        bg: "bg-indigo-50",
+        img: "mybca.png",
+        fallbackIcon: "🏦",
+        pillClass: "bg-[#0066B3]/45 border border-[#60A5FA]/50 text-white"
+      },
+      SeaBank: {
+        bg: "bg-orange-50",
+        img: "seabank.png",
+        fallbackIcon: "⚡",
+        pillClass: "bg-[#F97316]/45 border border-[#FDBA74]/50 text-white"
+      },
+      blu: {
+        bg: "bg-cyan-50",
+        img: "blu.png",
+        fallbackIcon: "💎",
+        pillClass: "bg-[#14B8A6]/45 border border-[#5EEAD4]/50 text-white"
+      },
+      GoPay: {
+        bg: "bg-sky-50",
+        img: "gopay.png",
+        fallbackIcon: "📱",
+        pillClass: "bg-[#0284C7]/45 border border-[#7DD3FC]/50 text-white"
+      },
+      Tunai: {
+        bg: "bg-emerald-50",
+        img: "tunai.png",
+        fallbackIcon: "💵",
+        pillClass: "bg-[#10B981]/45 border border-[#6EE7B7]/50 text-white"
+      }
     };
 
     function formatIndoDate(dateStr) {
@@ -666,9 +695,12 @@
         activeWallets = appData.wallets;
       }
 
-      pillsBox.innerHTML = activeWallets.map(w =>
-        `<span class="px-2.5 py-0.5 rounded-full bg-slate-950/25 backdrop-blur-xs text-[11px] font-semibold text-white tracking-wide">${w.dompet}</span>`
-      ).join("");
+      pillsBox.innerHTML = activeWallets.map(w => {
+        const st = walletStyles[w.dompet] || {
+          pillClass: "bg-slate-950/30 border border-white/25 text-white"
+        };
+        return `<span class="px-2.5 py-0.5 rounded-full backdrop-blur-sm text-[11px] font-semibold tracking-wide drop-shadow-2xs ${st.pillClass}">${w.dompet}</span>`;
+      }).join("");
 
       const periodTxs = getMonthFilteredTransactions();
       let periodIncome = 0;
@@ -697,7 +729,7 @@
         const isSelected = filterWallet === w.dompet;
 
         return `
-          <button onclick="filterByWallet('${w.dompet}')" class="text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
+          <button onclick="filterByWallet('${w.dompet}')" class="w-[138px] sm:w-[156px] md:w-auto shrink-0 snap-start text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
             <div class="flex items-center justify-between w-full">
               <div class="w-10 h-10 rounded-xl ${st.bg} border border-slate-100 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
                 <img src="${st.img}" alt="${w.dompet}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
@@ -717,7 +749,9 @@
 
     function filterByWallet(walletName) {
       filterWallet = (filterWallet === walletName) ? "ALL" : walletName;
-      document.getElementById("clearWalletFilter").classList.toggle("hidden", filterWallet === "ALL");
+      const isFiltered = filterWallet !== "ALL";
+      document.getElementById("clearWalletFilter").classList.toggle("hidden", !isFiltered);
+      document.getElementById("swipeHint").classList.toggle("hidden", isFiltered);
       renderWallets();
       renderTransactions();
     }
