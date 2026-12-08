@@ -121,7 +121,7 @@
   <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
 
     <!-- TAB 1: BERANDA -->
-    <div id="view-home" class="space-y-6 animate-fade-up">
+    <div id="view-home" class="space-y-5 animate-fade-up">
 
       <!-- Kartu Sapaan Profil -->
       <section class="flex items-center justify-between gap-3 bg-white rounded-[24px] p-4 sm:px-5 border border-slate-200/60 shadow-xs">
@@ -131,9 +131,9 @@
             <img src="profil.jpg" alt="Foto Abid" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <span style="display:none" class="w-full h-full items-center justify-center">A</span>
           </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-none">Hai, Abid</h2>
-            <p id="greetingSubtext" class="text-xs sm:text-sm font-normal text-brand-600 leading-tight mt-1">Selamat Malam!</p>
+          <div class="flex flex-col justify-center">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Hai, Abid</h2>
+            <p id="greetingSubtext" class="text-xs sm:text-sm font-normal text-brand-600 leading-none mt-0.5">Selamat Malam!</p>
           </div>
         </div>
 
@@ -148,34 +148,32 @@
         </div>
       </section>
 
-      <!-- Grid Atas: Kartu Saldo + Kantong Dompet -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+      <!-- Hero Balance Card (Full Width, Proporsional Kiri-Kanan) -->
+      <section id="heroBalanceCard" class="sky-malam rounded-[28px] p-5 sm:p-6 text-white shadow-lg shadow-slate-900/15 relative overflow-hidden transition-all duration-500">
+        <!-- Ornamen Langit Malam -->
+        <div id="skyDecorNight" class="absolute inset-0 night-stars pointer-events-none">
+          <div class="absolute right-8 top-4 w-24 h-24 rounded-full bg-indigo-300/10 blur-xl"></div>
+        </div>
 
-        <!-- Hero Balance Card (Adaptif Waktu) -->
-        <section id="heroBalanceCard" class="md:col-span-6 sky-malam rounded-[28px] p-6 text-white shadow-lg shadow-slate-900/15 flex flex-col justify-between relative overflow-hidden transition-all duration-500">
-          <!-- Ornamen Langit Malam -->
-          <div id="skyDecorNight" class="absolute inset-0 night-stars pointer-events-none">
-            <div class="absolute right-6 top-6 w-20 h-20 rounded-full bg-indigo-300/10 blur-xl"></div>
-          </div>
+        <!-- Ornamen Langit Pagi / Siang -->
+        <div id="skyDecorDay" class="hidden absolute inset-0 pointer-events-none">
+          <div class="absolute -right-6 -top-6 w-40 h-40 rounded-full bg-amber-200/25 blur-2xl"></div>
+          <div class="absolute -left-10 bottom-2 w-48 h-28 rounded-full bg-white/15 blur-2xl"></div>
+        </div>
 
-          <!-- Ornamen Langit Pagi / Siang -->
-          <div id="skyDecorDay" class="hidden absolute inset-0 pointer-events-none">
-            <div class="absolute -right-6 -top-6 w-36 h-36 rounded-full bg-amber-200/25 blur-2xl"></div>
-            <div class="absolute -left-10 bottom-6 w-44 h-28 rounded-full bg-white/15 blur-2xl"></div>
-          </div>
+        <!-- Ornamen Langit Sore / Senja -->
+        <div id="skyDecorSunset" class="hidden absolute inset-0 pointer-events-none">
+          <div class="absolute right-6 top-4 w-36 h-36 rounded-full bg-yellow-300/25 blur-2xl"></div>
+          <div class="absolute -left-8 -bottom-10 w-48 h-44 rounded-full bg-rose-900/30 blur-2xl"></div>
+        </div>
 
-          <!-- Ornamen Langit Sore / Senja -->
-          <div id="skyDecorSunset" class="hidden absolute inset-0 pointer-events-none">
-            <div class="absolute right-4 top-8 w-32 h-32 rounded-full bg-yellow-300/25 blur-2xl"></div>
-            <div class="absolute -left-8 -bottom-10 w-44 h-44 rounded-full bg-rose-900/30 blur-2xl"></div>
-          </div>
+        <!-- Lapisan Kontras Tipis -->
+        <div class="absolute inset-0 bg-slate-950/15 pointer-events-none"></div>
 
-          <!-- Lapisan Kontras Tipis agar Teks Selalu Tajam -->
-          <div class="absolute inset-0 bg-slate-950/15 pointer-events-none"></div>
-
-          <div class="relative z-10">
-            <!-- Mode Switcher & Eye Toggle -->
-            <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <!-- Sisi Kiri: Mode + Pill Bank + Nominal Utama -->
+          <div class="flex-1">
+            <div class="flex items-center justify-between md:justify-start gap-2.5 mb-3.5">
               <div class="inline-flex items-center bg-slate-950/30 backdrop-blur-sm p-1 rounded-2xl text-xs font-semibold">
                 <button onclick="setBalanceMode('siap')" id="mode-siap" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm transition">Siap Pakai</button>
                 <button onclick="setBalanceMode('terkunci')" id="mode-terkunci" class="px-3 py-1.5 rounded-xl text-white/85 hover:text-white transition">Terkunci</button>
@@ -191,7 +189,7 @@
             </div>
 
             <!-- Pill Nama Bank / Dompet -->
-            <div id="walletPillsContainer" class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <div id="walletPillsContainer" class="flex flex-wrap items-center gap-1.5 mb-2">
               <!-- Diisi otomatis via JS -->
             </div>
 
@@ -200,8 +198,8 @@
             </div>
           </div>
 
-          <!-- Ringkasan Masuk & Keluar Mini -->
-          <div class="relative z-10 grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-white/20">
+          <!-- Sisi Kanan: Ringkasan Pemasukan & Pengeluaran -->
+          <div class="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3 md:w-72 lg:w-80 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-white/20 md:pl-5">
             <div class="bg-slate-950/25 backdrop-blur-xs rounded-2xl px-3.5 py-2.5">
               <p id="miniIncomeLabel" class="text-[11px] text-white/85 font-medium">Pemasukan</p>
               <p id="miniIncome" class="text-sm font-bold text-emerald-200 mt-0.5">+Rp 0</p>
@@ -211,22 +209,23 @@
               <p id="miniExpense" class="text-sm font-bold text-rose-200 mt-0.5">-Rp 0</p>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Kantong Dompet -->
-        <section class="md:col-span-6 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3 px-1">
-            <h2 class="text-sm font-bold text-slate-800">Kantong Dompet</h2>
-            <button onclick="filterByWallet('ALL')" id="clearWalletFilter" class="hidden text-xs font-semibold text-brand-600 hover:underline">Reset Filter</button>
-          </div>
-          <div id="walletGrid" class="grid grid-cols-2 gap-3 flex-1">
-            <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
-            <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
-            <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
-            <div class="bg-white rounded-3xl p-4 border border-slate-100 animate-pulse h-28"></div>
-          </div>
-        </section>
-      </div>
+      <!-- 5 Kantong Dompet Sejajar & Sama Ukuran -->
+      <section>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-sm font-bold text-slate-800">Kantong Dompet</h2>
+          <button onclick="filterByWallet('ALL')" id="clearWalletFilter" class="hidden text-xs font-semibold text-brand-600 hover:underline">Reset Filter</button>
+        </div>
+        <div id="walletGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+          <div class="bg-white rounded-[24px] p-4 border border-slate-100 animate-pulse h-28"></div>
+        </div>
+      </section>
 
       <!-- Riwayat Transaksi -->
       <section class="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-sm">
@@ -688,19 +687,17 @@
 
     function renderWallets() {
       const grid = document.getElementById("walletGrid");
-      const totalWallets = appData.wallets.length;
 
-      grid.innerHTML = appData.wallets.map((w, idx) => {
+      grid.innerHTML = appData.wallets.map(w => {
         const st = walletStyles[w.dompet] || {
           bg: "bg-slate-50",
           img: `${w.dompet.toLowerCase()}.png`,
           fallbackIcon: "💳"
         };
         const isSelected = filterWallet === w.dompet;
-        const isLastOdd = (totalWallets % 2 === 1) && (idx === totalWallets - 1);
 
         return `
-          <button onclick="filterByWallet('${w.dompet}')" class="${isLastOdd ? 'col-span-2' : ''} text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
+          <button onclick="filterByWallet('${w.dompet}')" class="text-left bg-white rounded-[24px] p-4 border ${isSelected ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/60'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
             <div class="flex items-center justify-between w-full">
               <div class="w-10 h-10 rounded-xl ${st.bg} border border-slate-100 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
                 <img src="${st.img}" alt="${w.dompet}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
