@@ -91,24 +91,22 @@
     <!-- TAB 1: BERANDA -->
     <div id="view-home" class="space-y-6 animate-fade-up">
 
-      <!-- Sapaan Profil & Filter Bulan -->
-      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-[24px] p-4 sm:px-5 border border-slate-200/60 shadow-xs">
+      <!-- Kartu Sapaan Profil (2 Baris) -->
+      <section class="flex items-center justify-between gap-3 bg-white rounded-[24px] p-4 sm:px-5 border border-slate-200/60 shadow-xs">
         <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-sky-500 text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-sky-500 text-white font-extrabold text-lg flex items-center justify-center shadow-xs shrink-0">
             A
           </div>
           <div>
-            <h2 id="greetingText" class="text-sm sm:text-base font-extrabold text-slate-900">Hai, Abid! Selamat Malam 👋</h2>
-            <p id="todayDateLabel" class="text-xs text-slate-400 font-medium mt-0.5">Kelola arus kas & tabunganmu hari ini</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Hai, Abid!</h2>
+            <p id="greetingSubtext" class="text-xs sm:text-sm font-semibold text-brand-600 mt-0.5">Selamat Malam!</p>
           </div>
         </div>
 
-        <!-- Filter Periode Bulan -->
-        <div class="flex items-center gap-2 self-end sm:self-auto">
-          <span class="text-[11px] font-semibold text-slate-400">Periode:</span>
-          <select id="monthFilter" onchange="setMonthFilter(this.value)" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-500 cursor-pointer">
-            <option value="ALL">Semua Waktu</option>
-          </select>
+        <div class="text-right shrink-0">
+          <span id="todayDateLabel" class="inline-block px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-bold text-slate-600">
+            8 Desember 2026
+          </span>
         </div>
       </section>
 
@@ -177,14 +175,24 @@
 
       <!-- Riwayat Transaksi -->
       <section class="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Riwayat Aktivitas</h2>
-            <p id="activeFilterLabel" class="text-xs text-slate-400">Menampilkan semua mutasi terbaru</p>
+        <div class="flex flex-col gap-3 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Riwayat Aktivitas</h2>
+              <p id="activeFilterLabel" class="text-xs text-slate-400">Menampilkan semua mutasi terbaru</p>
+            </div>
+
+            <!-- Filter Periode Bulan -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-400">Periode:</span>
+              <select id="monthFilter" onchange="setMonthFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-500 cursor-pointer">
+                <option value="ALL">Semua Waktu</option>
+              </select>
+            </div>
           </div>
 
           <!-- Filter Jenis -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button onclick="setTypeFilter('ALL')" data-filter="ALL" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">Semua</button>
             <button onclick="setTypeFilter('Pengeluaran')" data-filter="Pengeluaran" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">Keluar</button>
             <button onclick="setTypeFilter('Pemasukan')" data-filter="Pemasukan" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">Masuk</button>
@@ -393,7 +401,7 @@
     let hideBalance = false;
     let filterType = "ALL";
     let filterWallet = "ALL";
-    let filterMonth = "ALL"; // format "YYYY-MM" atau "ALL"
+    let filterMonth = "ALL";
     let formType = "Pengeluaran";
     let editingRowNumber = null;
     let deletingRowNumber = null;
@@ -406,7 +414,6 @@
       Tunai: { bg: "bg-emerald-50", text: "text-emerald-700", icon: "💵" }
     };
 
-    // Format tanggal YYYY-MM-DD -> "8 Desember 2026"
     function formatIndoDate(dateStr) {
       if (!dateStr) return "";
       const parts = dateStr.toString().split("-");
@@ -418,7 +425,6 @@
       return `${day} ${BULAN_ID[monthIdx]} ${year}`;
     }
 
-    // Format YYYY-MM -> "Desember 2026"
     function formatIndoMonth(ymStr) {
       if (!ymStr || ymStr === "ALL") return "Semua Waktu";
       const parts = ymStr.split("-");
@@ -428,7 +434,6 @@
       return `${BULAN_ID[monthIdx] || parts[1]} ${year}`;
     }
 
-    // Tanggal hari ini lokal YYYY-MM-DD
     function getTodayLocal() {
       const now = new Date();
       const y = now.getFullYear();
@@ -437,7 +442,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Sapaan dinamis sesuai jam akses
     function updateGreeting() {
       const now = new Date();
       const hour = now.getHours();
@@ -446,11 +450,10 @@
       else if (hour >= 11 && hour < 15) waktu = "Siang";
       else if (hour >= 15 && hour < 18) waktu = "Sore";
 
-      document.getElementById("greetingText").textContent = `Hai, Abid! Selamat ${waktu} 👋`;
-      document.getElementById("todayDateLabel").textContent = `${formatIndoDate(getTodayLocal())} • Kelola arus kas & tabunganmu`;
+      document.getElementById("greetingSubtext").textContent = `Selamat ${waktu}!`;
+      document.getElementById("todayDateLabel").textContent = formatIndoDate(getTodayLocal());
     }
 
-    // Format otomatis ribuan dengan titik saat mengetik
     function formatNominalInput(el) {
       const rawDigits = el.value.replace(/\D/g, "");
       if (!rawDigits) {
@@ -516,7 +519,6 @@
 
       const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
 
-      // Jika filterMonth belum dipilih sebelumnya, default ke bulan berjalan
       if (filterMonth === "ALL" && !select.dataset.initialized) {
         filterMonth = currentMonth;
         select.dataset.initialized = "true";
@@ -583,12 +585,10 @@
         activeWallets = appData.wallets;
       }
 
-      // Render pill nama bank/dompet tanpa embel-embel Siap Pakai/Terkunci
       pillsBox.innerHTML = activeWallets.map(w =>
         `<span class="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs text-[11px] font-semibold text-white/95 tracking-wide">${w.dompet}</span>`
       ).join("");
 
-      // Hitung pemasukan & pengeluaran sesuai periode bulan yang dipilih
       const periodTxs = getMonthFilteredTransactions();
       let periodIncome = 0;
       let periodExpense = 0;
@@ -700,7 +700,6 @@
                 ${hideBalance ? "Rp ••••" : `${prefix}Rp ${tx.nominal.toLocaleString("id-ID")}`}
               </p>
 
-              <!-- Tombol Edit & Hapus -->
               <button onclick="openEditModal(${tx.rowNumber})" title="Edit Transaksi" class="w-7 h-7 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 flex items-center justify-center transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
