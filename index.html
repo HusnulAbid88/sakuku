@@ -126,13 +126,13 @@
         <div class="absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-sky-300/15 blur-xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-          <!-- Sisi Kiri: Mode + Pill Bank + Nominal Utama -->
+          <!-- Sisi Kiri: Mode (Pocket / Saving / Semua) + Pill Bank + Nominal Utama -->
           <div class="flex-1">
             <div class="flex items-center justify-between md:justify-start gap-2.5 mb-3.5">
               <div class="inline-flex items-center bg-slate-950/25 backdrop-blur-sm p-1 rounded-2xl text-xs font-semibold">
-                <button onclick="setBalanceMode('siap')" id="mode-siap" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm transition">Siap Pakai</button>
-                <button onclick="setBalanceMode('terkunci')" id="mode-terkunci" class="px-3 py-1.5 rounded-xl text-white/85 hover:text-white transition">Terkunci</button>
-                <button onclick="setBalanceMode('semua')" id="mode-semua" class="px-3 py-1.5 rounded-xl text-white/85 hover:text-white transition">Semua</button>
+                <button onclick="setBalanceMode('siap')" id="mode-siap" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm transition">Pocket</button>
+                <button onclick="setBalanceMode('terkunci')" id="mode-terkunci" class="px-3.5 py-1.5 rounded-xl text-white/85 hover:text-white transition">Saving</button>
+                <button onclick="setBalanceMode('semua')" id="mode-semua" class="px-3.5 py-1.5 rounded-xl text-white/85 hover:text-white transition">Semua</button>
               </div>
 
               <button onclick="togglePrivacy()" class="p-2 rounded-xl bg-slate-950/20 hover:bg-slate-950/30 backdrop-blur-xs transition shrink-0" title="Sembunyikan/Tampilkan Saldo">
@@ -153,7 +153,7 @@
             </div>
           </div>
 
-          <!-- Sisi Kanan: Ringkasan Pemasukan & Pengeluaran (Kontras Tinggi) -->
+          <!-- Sisi Kanan: Ringkasan Pemasukan & Pengeluaran -->
           <div class="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3 md:w-72 lg:w-80 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-white/20 md:pl-5">
             <div class="bg-slate-950/25 border border-white/15 backdrop-blur-sm rounded-2xl px-3.5 py-2.5">
               <p id="miniIncomeLabel" class="text-[11px] text-white/90 font-medium">Pemasukan</p>
@@ -194,7 +194,7 @@
               <p id="activeFilterLabel" class="text-xs text-slate-400">Menampilkan semua mutasi terbaru</p>
             </div>
 
-            <!-- Filter Periode Bulan -->
+            <!-- Filter Periode Bulan (Default: Semua Waktu) -->
             <div class="flex items-center gap-1.5">
               <span class="text-[11px] font-semibold text-slate-400">Periode:</span>
               <select id="monthFilter" onchange="setMonthFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-500 cursor-pointer">
@@ -429,7 +429,7 @@
     let hideBalance = false;
     let filterType = "ALL";
     let filterWallet = "ALL";
-    let filterMonth = "ALL";
+    let filterMonth = "ALL"; // Default langsung ke "Semua Waktu"
     let formType = "Pengeluaran";
     let editingRowNumber = null;
     let deletingRowNumber = null;
@@ -586,14 +586,9 @@
 
       const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
 
-      if (filterMonth === "ALL" && !select.dataset.initialized) {
-        filterMonth = currentMonth;
-        select.dataset.initialized = "true";
-      }
-
-      select.innerHTML = sortedMonths.map(m =>
+      select.innerHTML = `<option value="ALL">Semua Waktu</option>` + sortedMonths.map(m =>
         `<option value="${m}">${formatIndoMonth(m)}</option>`
-      ).join("") + `<option value="ALL">Semua Waktu</option>`;
+      ).join("");
 
       select.value = filterMonth;
     }
@@ -622,9 +617,9 @@
       ["siap", "terkunci", "semua"].forEach(m => {
         const btn = document.getElementById(`mode-${m}`);
         if (m === mode) {
-          btn.className = "px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm transition";
+          btn.className = "px-3.5 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm transition";
         } else {
-          btn.className = "px-3 py-1.5 rounded-xl text-white/85 hover:text-white transition";
+          btn.className = "px-3.5 py-1.5 rounded-xl text-white/85 hover:text-white transition";
         }
       });
       renderBalanceCard();
