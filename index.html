@@ -120,7 +120,7 @@
         </div>
       </section>
 
-      <!-- Hero Balance Card (Warna Normal Ungu-Indigo-Biru) -->
+      <!-- Hero Balance Card -->
       <section class="hero-gradient rounded-[28px] p-5 sm:p-6 text-white shadow-lg shadow-indigo-500/15 relative overflow-hidden">
         <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
         <div class="absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-sky-300/15 blur-xl pointer-events-none"></div>
@@ -129,13 +129,13 @@
           <!-- Sisi Kiri: Mode + Pill Bank + Nominal Utama -->
           <div class="flex-1">
             <div class="flex items-center justify-between md:justify-start gap-2.5 mb-3.5">
-              <div class="inline-flex items-center bg-black/20 backdrop-blur-sm p-1 rounded-2xl text-xs font-semibold">
+              <div class="inline-flex items-center bg-slate-950/25 backdrop-blur-sm p-1 rounded-2xl text-xs font-semibold">
                 <button onclick="setBalanceMode('siap')" id="mode-siap" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm transition">Siap Pakai</button>
                 <button onclick="setBalanceMode('terkunci')" id="mode-terkunci" class="px-3 py-1.5 rounded-xl text-white/85 hover:text-white transition">Terkunci</button>
                 <button onclick="setBalanceMode('semua')" id="mode-semua" class="px-3 py-1.5 rounded-xl text-white/85 hover:text-white transition">Semua</button>
               </div>
 
-              <button onclick="togglePrivacy()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition shrink-0" title="Sembunyikan/Tampilkan Saldo">
+              <button onclick="togglePrivacy()" class="p-2 rounded-xl bg-slate-950/20 hover:bg-slate-950/30 backdrop-blur-xs transition shrink-0" title="Sembunyikan/Tampilkan Saldo">
                 <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -143,7 +143,7 @@
               </button>
             </div>
 
-            <!-- Pill Nama Bank / Dompet (Berwarna Sesuai Logo & Transparan) -->
+            <!-- Pill Nama Bank / Dompet -->
             <div id="walletPillsContainer" class="flex flex-wrap items-center gap-1.5 mb-2">
               <!-- Diisi otomatis via JS -->
             </div>
@@ -153,15 +153,15 @@
             </div>
           </div>
 
-          <!-- Sisi Kanan: Ringkasan Pemasukan & Pengeluaran -->
-          <div class="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3 md:w-72 lg:w-80 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-white/15 md:pl-5">
-            <div class="bg-white/10 rounded-2xl px-3.5 py-2.5">
-              <p id="miniIncomeLabel" class="text-[11px] text-white/80 font-medium">Pemasukan</p>
-              <p id="miniIncome" class="text-sm font-bold text-emerald-200 mt-0.5">+Rp 0</p>
+          <!-- Sisi Kanan: Ringkasan Pemasukan & Pengeluaran (Kontras Tinggi) -->
+          <div class="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3 md:w-72 lg:w-80 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-white/20 md:pl-5">
+            <div class="bg-slate-950/25 border border-white/15 backdrop-blur-sm rounded-2xl px-3.5 py-2.5">
+              <p id="miniIncomeLabel" class="text-[11px] text-white/90 font-medium">Pemasukan</p>
+              <p id="miniIncome" class="text-sm font-extrabold text-emerald-300 mt-0.5 tracking-tight">+Rp 0</p>
             </div>
-            <div class="bg-white/10 rounded-2xl px-3.5 py-2.5">
-              <p id="miniExpenseLabel" class="text-[11px] text-white/80 font-medium">Pengeluaran</p>
-              <p id="miniExpense" class="text-sm font-bold text-rose-200 mt-0.5">-Rp 0</p>
+            <div class="bg-slate-950/25 border border-white/15 backdrop-blur-sm rounded-2xl px-3.5 py-2.5">
+              <p id="miniExpenseLabel" class="text-[11px] text-white/90 font-medium">Pengeluaran</p>
+              <p id="miniExpense" class="text-sm font-extrabold text-rose-200 mt-0.5 tracking-tight">-Rp 0</p>
             </div>
           </div>
         </div>
@@ -400,7 +400,6 @@
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
-    // Daftar kategori terpisah untuk masing-masing jenis transaksi
     const CATEGORY_OPTIONS = {
       Pengeluaran: [
         "Makan & Minum",
@@ -435,7 +434,6 @@
     let editingRowNumber = null;
     let deletingRowNumber = null;
 
-    // Konfigurasi gambar ikon & warna pill transparan (untuk kartu gelap maupun latar putih)
     const walletStyles = {
       myBCA: {
         bg: "bg-indigo-50",
@@ -656,7 +654,7 @@
 
       pillsBox.innerHTML = activeWallets.map(w => {
         const st = walletStyles[w.dompet] || {
-          pillClass: "bg-white/15 border border-white/25 text-white"
+          pillClass: "bg-slate-950/25 border border-white/25 text-white"
         };
         return `<span class="px-2.5 py-0.5 rounded-full backdrop-blur-xs text-[11px] font-semibold tracking-wide ${st.pillClass}">${w.dompet}</span>`;
       }).join("");
@@ -775,10 +773,10 @@
                 ${icon}
               </div>
               <div class="min-w-0">
-                <!-- Baris 1: Kategori -->
-                <p class="text-sm font-bold text-slate-900 leading-snug truncate">${tx.kategori}</p>
-                <!-- Baris 2: Catatan -->
-                <p class="text-xs font-medium text-slate-500 leading-snug truncate mt-0.5">${catatanTeks}</p>
+                <!-- Baris 1: Kategori (Reguler halus) -->
+                <p class="text-[11px] font-medium text-slate-400 leading-tight truncate">${tx.kategori}</p>
+                <!-- Baris 2: Catatan (Bold) -->
+                <p class="text-sm font-bold text-slate-900 leading-snug truncate mt-0.5">${catatanTeks}</p>
                 <!-- Baris 3: Pill Jenis Dompet | Tanggal Pencatatan -->
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                   ${walletPillHtml}
