@@ -219,14 +219,14 @@
       </section>
     </div>
 
-    <!-- TAB 2: INSIGHT (3-TIER PYRAMID ARCHITECTURE) -->
+    <!-- TAB 2: INSIGHT -->
     <div id="view-insight" class="hidden space-y-5 animate-fade-up">
 
       <!-- Header & Filter Periode Insight -->
       <section class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-[24px] p-4 sm:px-5 border border-slate-200/60 shadow-xs">
         <div>
           <h2 class="text-base font-extrabold text-slate-900 leading-tight">Insight Keuangan</h2>
-          <p id="insightPeriodSubtitle" class="text-xs text-slate-400 mt-0.5">Ringkasan arus kas &amp; distribusi pengeluaran (Semua Waktu)</p>
+          <p id="insightPeriodSubtitle" class="text-xs text-slate-400 mt-0.5">Track Laporan Keuangan</p>
         </div>
 
         <div class="flex items-center gap-2">
@@ -246,8 +246,8 @@
         </div>
       </section>
 
-      <!-- TINGKAT 1: 3 KARTU INDIKATOR UTAMA (APPLES-TO-APPLES) -->
-      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <!-- TINGKAT 1: 2 KARTU INDIKATOR UTAMA -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <!-- Kartu 1: Total Pemasukan -->
         <div class="bg-white rounded-[24px] p-5 border border-slate-200/60 shadow-xs flex flex-col justify-between">
           <div class="flex items-center justify-between">
@@ -277,18 +277,6 @@
           <div class="mt-3">
             <p id="insTotalExpense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight">-Rp 0</p>
             <p id="insExpenseCount" class="text-[11px] text-slate-400 font-medium mt-1">0 transaksi keluar</p>
-          </div>
-        </div>
-
-        <!-- Kartu 3: Selisih Bersih (Net Cash Flow) -->
-        <div class="bg-white rounded-[24px] p-5 border border-slate-200/60 shadow-xs flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-500">Selisih Bersih</span>
-            <span id="insNetBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">Seimbang</span>
-          </div>
-          <div class="mt-3">
-            <p id="insNetFlow" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Rp 0</p>
-            <p id="insSavingRate" class="text-[11px] text-slate-400 font-medium mt-1">Rasio hemat: —</p>
           </div>
         </div>
       </section>
@@ -324,7 +312,7 @@
             <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
               <div>
                 <h3 class="text-base font-bold text-slate-900">Pemasukan vs. Pengeluaran</h3>
-                <p id="barChartSubtitle" class="text-xs text-slate-400 mt-0.5">Perbandingan arus kas bulanan</p>
+                <p id="barChartSubtitle" class="text-xs text-slate-400 mt-0.5">Perbandingan tren bulanan</p>
               </div>
               <div class="flex items-center gap-3 text-[11px] font-bold">
                 <span class="inline-flex items-center gap-1.5 text-slate-600">
@@ -348,15 +336,15 @@
         </div>
       </section>
 
-      <!-- TINGKAT 3: KOMPOSISI ASET & AKTIVITAS KANTONG -->
+      <!-- TINGKAT 3: KOMPOSISI UANG & AKTIVITAS KANTONG DOMPET -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
 
-        <!-- Kolom Kiri: Proporsi Pocket vs Saving -->
+        <!-- Kolom Kiri: Komposisi Uang Saat Ini -->
         <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-xs flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-bold text-slate-900">Komposisi Aset Saat Ini</h3>
+                <h3 class="text-base font-bold text-slate-900">Komposisi Uang Saat Ini</h3>
                 <p class="text-xs text-slate-400 mt-0.5">Pembagian dana <span class="font-semibold text-brand-600">Pocket</span> vs <span class="font-semibold text-sky-600">Saving</span></p>
               </div>
               <span class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-[10px] font-bold text-slate-500">Real-Time</span>
@@ -374,17 +362,21 @@
               </div>
             </div>
 
-            <!-- Ringkasan Nominal Pocket & Saving -->
+            <!-- Ringkasan Nominal & Pill Bank Pocket & Saving -->
             <div class="grid grid-cols-2 gap-3 mt-4">
               <div class="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-100">
                 <p class="text-[11px] font-bold text-brand-700">Pocket (Harian)</p>
                 <p id="insPocketTotal" class="text-sm font-extrabold text-slate-900 mt-0.5">Rp 0</p>
-                <p id="insPocketWallets" class="text-[10px] text-slate-500 truncate mt-0.5">SeaBank, GoPay, Tunai</p>
+                <div id="insPocketWallets" class="flex flex-wrap items-center gap-1 mt-2">
+                  <!-- Diisi pill berwarna via JS -->
+                </div>
               </div>
               <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
                 <p class="text-[11px] font-bold text-sky-700">Saving (Simpanan)</p>
                 <p id="insSavingTotal" class="text-sm font-extrabold text-slate-900 mt-0.5">Rp 0</p>
-                <p id="insSavingWallets" class="text-[10px] text-slate-500 truncate mt-0.5">myBCA, blu</p>
+                <div id="insSavingWallets" class="flex flex-wrap items-center gap-1 mt-2">
+                  <!-- Diisi pill berwarna via JS -->
+                </div>
               </div>
             </div>
           </div>
@@ -395,44 +387,28 @@
           </div>
         </div>
 
-        <!-- Kolom Kanan: Aktivitas Kantong & Evaluasi Otomatis -->
+        <!-- Kolom Kanan: Aktivitas Kantong Dompet (Top 3) -->
         <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-xs flex flex-col justify-between">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Aktivitas Kantong &amp; Evaluasi</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Dompet paling aktif dan catatan arus kasmu</p>
-
-            <!-- Sorotan Kantong Paling Aktif -->
-            <div id="mostActiveWalletCard" class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div id="activeWalletIconBox" class="w-11 h-11 rounded-2xl bg-white border border-slate-200/70 flex items-center justify-center p-1.5 shrink-0">
-                  <span class="text-lg">💳</span>
-                </div>
-                <div class="min-w-0">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Kantong Paling Aktif</span>
-                  <p id="activeWalletName" class="text-sm font-extrabold text-slate-900 truncate">—</p>
-                  <p id="activeWalletStats" class="text-[11px] text-slate-500 truncate">Belum ada aktivitas</p>
-                </div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Aktivitas Kantong Dompet</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Kantong dompet paling aktif</p>
               </div>
-              <div class="text-right shrink-0">
-                <span id="activeWalletCountBadge" class="inline-block px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-xs font-extrabold text-slate-800">0x</span>
-              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-brand-50 text-brand-600 text-[10px] font-extrabold">Top 3</span>
             </div>
 
-            <!-- Frekuensi Transaksi per Kantong -->
-            <div id="walletActivityChips" class="flex flex-wrap gap-1.5 mt-3">
-              <!-- Diisi otomatis via JS -->
+            <!-- Daftar 3 Kantong Dompet Teratas -->
+            <div id="topActiveWalletsList" class="mt-5 space-y-3">
+              <div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">
+                Memuat aktivitas kantong...
+              </div>
             </div>
           </div>
 
-          <!-- Kotak Evaluasi Otomatis -->
-          <div class="mt-5 pt-4 border-t border-slate-100">
-            <p class="text-xs font-bold text-slate-700 mb-2.5 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-brand-600"></span>
-              Catatan Evaluasi Periode Ini
-            </p>
-            <ul id="smartInsightList" class="space-y-2 text-xs text-slate-600 leading-relaxed bg-brand-50/60 border border-brand-100/80 rounded-2xl p-4">
-              <li>Memuat analisis keuanganmu...</li>
-            </ul>
+          <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Diurutkan dari frekuensi transaksi terbanyak</span>
+            <span>Periode aktif</span>
           </div>
         </div>
       </section>
@@ -1008,17 +984,13 @@
     }
 
     // =========================================================
-    // HALAMAN INSIGHT (3-TIER PYRAMID ARCHITECTURE)
+    // HALAMAN INSIGHT
     // =========================================================
     function renderInsight() {
       if (!appData) return;
       const periodTxs = getMonthFilteredTransactions();
-      const periodLabel = filterMonth === "ALL" ? "Semua Waktu" : formatIndoMonth(filterMonth);
 
-      document.getElementById("insightPeriodSubtitle").textContent =
-        `Ringkasan arus kas & distribusi pengeluaran (${periodLabel})`;
-
-      // --- TINGKAT 1: 3 KARTU INDIKATOR UTAMA ---
+      // --- TINGKAT 1: 2 KARTU INDIKATOR UTAMA ---
       let totalIncome = 0, incomeCount = 0;
       let totalExpense = 0, expenseCount = 0;
 
@@ -1032,7 +1004,6 @@
         }
       });
 
-      const netFlow = totalIncome - totalExpense;
       document.getElementById("insTotalIncome").textContent = hideBalance
         ? "+Rp ••••••"
         : `+Rp ${totalIncome.toLocaleString("id-ID")}`;
@@ -1042,43 +1013,6 @@
         ? "-Rp ••••••"
         : `-Rp ${totalExpense.toLocaleString("id-ID")}`;
       document.getElementById("insExpenseCount").textContent = `${expenseCount} transaksi keluar`;
-
-      const netEl = document.getElementById("insNetFlow");
-      const badgeEl = document.getElementById("insNetBadge");
-      const rateEl = document.getElementById("insSavingRate");
-
-      if (hideBalance) {
-        netEl.textContent = "Rp ••••••";
-      } else if (netFlow > 0) {
-        netEl.textContent = `+Rp ${netFlow.toLocaleString("id-ID")}`;
-      } else if (netFlow < 0) {
-        netEl.textContent = `-Rp ${Math.abs(netFlow).toLocaleString("id-ID")}`;
-      } else {
-        netEl.textContent = "Rp 0";
-      }
-
-      if (netFlow > 0) {
-        netEl.className = "text-xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight";
-        badgeEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/70";
-        badgeEl.textContent = "Surplus";
-      } else if (netFlow < 0) {
-        netEl.className = "text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight";
-        badgeEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200/70";
-        badgeEl.textContent = "Defisit";
-      } else {
-        netEl.className = "text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight";
-        badgeEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600";
-        badgeEl.textContent = "Seimbang";
-      }
-
-      if (totalIncome > 0) {
-        const savingRate = Math.round(((totalIncome - totalExpense) / totalIncome) * 100);
-        rateEl.textContent = savingRate >= 0
-          ? `Rasio hemat: ${savingRate}% dari pemasukan`
-          : `Pengeluaran ${Math.abs(savingRate)}% di atas pemasukan`;
-      } else {
-        rateEl.textContent = "Belum ada pemasukan tercatat";
-      }
 
       // --- TINGKAT 2A: DIAGRAM DONAT POS PENGELUARAN ---
       const catMap = {};
@@ -1119,7 +1053,7 @@
       // --- TINGKAT 2B: GRAFIK BATANG PEMASUKAN VS PENGELUARAN ---
       renderCashflowBarChart(periodTxs);
 
-      // --- TINGKAT 3A: KOMPOSISI ASET (POCKET VS SAVING) ---
+      // --- TINGKAT 3A: KOMPOSISI UANG SAAT INI (POCKET VS SAVING) ---
       const { saldoSiapPakai, saldoTerkunci, totalSemua } = appData.summary;
       const safeTotal = Math.max(totalSemua, 1);
       const pctPocket = totalSemua > 0 ? Math.round((saldoSiapPakai / safeTotal) * 100) : 0;
@@ -1135,8 +1069,10 @@
 
       document.getElementById("insPocketTotal").textContent = formatRp(saldoSiapPakai);
       document.getElementById("insSavingTotal").textContent = formatRp(saldoTerkunci);
-      document.getElementById("insPocketWallets").textContent = pocketWallets.map(w => w.dompet).join(", ") || "—";
-      document.getElementById("insSavingWallets").textContent = savingWallets.map(w => w.dompet).join(", ") || "—";
+      document.getElementById("insPocketWallets").innerHTML =
+        pocketWallets.map(w => getLightWalletPill(w.dompet)).join("") || `<span class="text-[10px] text-slate-400">—</span>`;
+      document.getElementById("insSavingWallets").innerHTML =
+        savingWallets.map(w => getLightWalletPill(w.dompet)).join("") || `<span class="text-[10px] text-slate-400">—</span>`;
 
       const sortedWallets = [...appData.wallets].sort((a, b) => b.saldoSekarang - a.saldoSekarang);
       document.getElementById("walletShareList").innerHTML = sortedWallets.map(w => {
@@ -1161,86 +1097,82 @@
         `;
       }).join("");
 
-      // --- TINGKAT 3B: AKTIVITAS KANTONG & EVALUASI OTOMATIS ---
+      // --- TINGKAT 3B: AKTIVITAS KANTONG DOMPET (TOP 3) ---
       const activityMap = {};
       periodTxs.forEach(t => {
         if (t.jenis === "Pengeluaran" && t.dari && t.dari !== "Luar") {
-          if (!activityMap[t.dari]) activityMap[t.dari] = { count: 0, outflow: 0 };
+          if (!activityMap[t.dari]) activityMap[t.dari] = { count: 0, outflow: 0, inflow: 0 };
           activityMap[t.dari].count++;
           activityMap[t.dari].outflow += t.nominal;
         } else if (t.jenis === "Pemasukan" && t.ke && t.ke !== "Luar") {
-          if (!activityMap[t.ke]) activityMap[t.ke] = { count: 0, outflow: 0 };
+          if (!activityMap[t.ke]) activityMap[t.ke] = { count: 0, outflow: 0, inflow: 0 };
           activityMap[t.ke].count++;
-        } else if (t.jenis === "Transfer") {
-          if (t.dari && t.dari !== "Luar") {
-            if (!activityMap[t.dari]) activityMap[t.dari] = { count: 0, outflow: 0 };
-            activityMap[t.dari].count++;
-          }
+          activityMap[t.ke].inflow += t.nominal;
+        } else if (t.jenis === "Transfer" && t.dari && t.dari !== "Luar") {
+          if (!activityMap[t.dari]) activityMap[t.dari] = { count: 0, outflow: 0, inflow: 0 };
+          activityMap[t.dari].count++;
         }
       });
 
-      const activeEntries = Object.entries(activityMap).sort((a, b) => b[1].count - a[1].count);
-      const iconBox = document.getElementById("activeWalletIconBox");
-      const nameEl = document.getElementById("activeWalletName");
-      const statsEl = document.getElementById("activeWalletStats");
-      const countBadge = document.getElementById("activeWalletCountBadge");
-      const chipsContainer = document.getElementById("walletActivityChips");
+      const top3Entries = Object.entries(activityMap)
+        .sort((a, b) => (b[1].count - a[1].count) || ((b[1].outflow + b[1].inflow) - (a[1].outflow + a[1].inflow)))
+        .slice(0, 3);
 
-      if (activeEntries.length === 0) {
-        iconBox.innerHTML = `<span class="text-lg">💳</span>`;
-        nameEl.textContent = "Belum Ada Aktivitas";
-        statsEl.textContent = "Catat transaksi untuk melihat statistik kantong";
-        countBadge.textContent = "0x";
-        chipsContainer.innerHTML = "";
-      } else {
-        const [topWallet, topStat] = activeEntries[0];
-        const st = walletStyles[topWallet] || { img: `${topWallet.toLowerCase()}.png`, fallbackIcon: "💳" };
-        iconBox.innerHTML = `
-          <img src="${st.img}" alt="${topWallet}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
-          <span style="display:none" class="text-lg">${st.fallbackIcon}</span>
+      const topListContainer = document.getElementById("topActiveWalletsList");
+
+      if (top3Entries.length === 0) {
+        topListContainer.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200/60">
+            Belum ada aktivitas transaksi pada periode ini.
+          </div>
         `;
-        nameEl.textContent = topWallet;
-        statsEl.textContent = topStat.outflow > 0
-          ? `Total keluar: ${formatRp(topStat.outflow)}`
-          : `Dipakai ${topStat.count} kali pada periode ini`;
-        countBadge.textContent = `${topStat.count}x`;
-
-        chipsContainer.innerHTML = activeEntries.map(([wName, stat]) => `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-semibold text-slate-600">
-            <span>${wName}</span>
-            <span class="font-extrabold text-slate-900">${stat.count}x</span>
-          </span>
-        `).join("");
-      }
-
-      // Evaluasi Otomatis (Smart Insights)
-      const insightList = document.getElementById("smartInsightList");
-      const notes = [];
-
-      if (totalIncome === 0 && totalExpense === 0) {
-        notes.push("Belum ada arus pemasukan maupun pengeluaran tercatat pada periode ini.");
       } else {
-        if (netFlow > 0) {
-          notes.push(`Arus kas positif! Kamu berhasil menyisihkan <strong>${formatRp(netFlow)}</strong> lebih banyak daripada pengeluaran pada periode ini.`);
-        } else if (netFlow < 0) {
-          notes.push(`Pengeluaran melampaui pemasukan sebesar <strong>${formatRp(Math.abs(netFlow))}</strong>. Pertimbangkan mengerem pos jajan harian.`);
-        } else {
-          notes.push("Pemasukan dan pengeluaran berada di titik impas (Rp 0 selisih bersih).");
-        }
+        topListContainer.innerHTML = top3Entries.map(([wName, stat], idx) => {
+          const rank = idx + 1;
+          const st = walletStyles[wName] || {
+            bg: "bg-slate-50",
+            img: `${wName.toLowerCase()}.png`,
+            fallbackIcon: "💳"
+          };
 
-        if (entries.length > 0 && totalExpense > 0) {
-          const [topCat, topCatVal] = entries[0];
-          const topCatPct = Math.round((topCatVal / totalExpense) * 100);
-          notes.push(`Pos terbesar berasal dari <strong>${topCat}</strong> sebesar <strong>${formatRp(topCatVal)}</strong> (${topCatPct}% dari total belanja).`);
-        }
+          const rankBadgeClass = rank === 1
+            ? "bg-brand-600 text-white"
+            : "bg-slate-200/80 text-slate-700";
+
+          const cardClass = rank === 1
+            ? "bg-brand-50/40 border-brand-200/70"
+            : "bg-slate-50/80 border-slate-200/70";
+
+          let detailText = `${stat.count} kali transaksi`;
+          if (stat.outflow > 0) {
+            detailText = `Total keluar: ${formatRp(stat.outflow)}`;
+          } else if (stat.inflow > 0) {
+            detailText = `Total masuk: ${formatRp(stat.inflow)}`;
+          }
+
+          return `
+            <div class="p-3.5 rounded-2xl border ${cardClass} flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-6 h-6 rounded-lg ${rankBadgeClass} text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                  ${rank}
+                </span>
+                <div class="w-10 h-10 rounded-xl ${st.bg} border border-slate-100 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
+                  <img src="${st.img}" alt="${wName}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                  <span style="display:none" class="text-base">${st.fallbackIcon}</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-extrabold text-slate-900 truncate">${wName}</p>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${detailText}</p>
+                </div>
+              </div>
+
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-xs font-extrabold text-slate-800 shrink-0">
+                ${stat.count}x
+              </span>
+            </div>
+          `;
+        }).join("");
       }
-
-      insightList.innerHTML = notes.map(n => `
-        <li class="flex items-start gap-2">
-          <span class="text-brand-600 font-bold mt-0.5">•</span>
-          <span>${n}</span>
-        </li>
-      `).join("");
     }
 
     function renderDonutChart(entries) {
@@ -1312,7 +1244,6 @@
       let expenseData = [];
 
       if (filterMonth === "ALL") {
-        // Kelompokkan per bulan (kronologis, maksimal 6 bulan terakhir agar proporsional)
         document.getElementById("barChartSubtitle").textContent = "Perbandingan tren bulanan";
         document.getElementById("barChartFootNote").textContent = "Menampilkan riwayat per bulan";
 
@@ -1337,7 +1268,6 @@
           expenseData = sortedYm.map(m => monthMap[m].exp);
         }
       } else {
-        // Kelompokkan per pekan dalam bulan terpilih (Pekan 1 - Pekan 4)
         document.getElementById("barChartSubtitle").textContent = `Perbandingan per pekan pada ${formatIndoMonth(filterMonth)}`;
         document.getElementById("barChartFootNote").textContent = "Pekan 1 (1–7), Pekan 2 (8–14), Pekan 3 (15–21), Pekan 4 (22–akhir)";
 
