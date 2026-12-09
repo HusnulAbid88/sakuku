@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -73,7 +74,7 @@
         <!-- Desktop View Switcher -->
         <nav class="hidden md:flex items-center bg-white p-1 rounded-2xl border border-slate-200/70 mr-2">
           <button onclick="switchTab('home')" id="nav-desk-home" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">Beranda</button>
-          <button onclick="switchTab('analytics')" id="nav-desk-analytics" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition">Analitik</button>
+          <button onclick="switchTab('insight')" id="nav-desk-insight" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition">Insight</button>
         </nav>
 
         <button onclick="fetchData()" id="btnRefresh" title="Segarkan Data" class="w-9 h-9 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-50 active:scale-95 transition">
@@ -218,61 +219,224 @@
       </section>
     </div>
 
-    <!-- TAB 2: ANALITIK -->
-    <div id="view-analytics" class="hidden space-y-5 animate-fade-up">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <!-- TAB 2: INSIGHT (3-TIER PYRAMID ARCHITECTURE) -->
+    <div id="view-insight" class="hidden space-y-5 animate-fade-up">
 
-        <!-- Rasio Tabungan vs Pengeluaran -->
-        <section class="bg-white rounded-[28px] p-6 border border-slate-200/60 shadow-sm">
-          <h2 class="text-base font-bold text-slate-900">Rasio Arus Uang</h2>
-          <p id="analyticsSubtitle" class="text-xs text-slate-400 mb-5">Perbandingan tabungan blu, pengeluaran, dan pos gaji</p>
+      <!-- Header & Filter Periode Insight -->
+      <section class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-[24px] p-4 sm:px-5 border border-slate-200/60 shadow-xs">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 leading-tight">Insight Keuangan</h2>
+          <p id="insightPeriodSubtitle" class="text-xs text-slate-400 mt-0.5">Ringkasan arus kas &amp; distribusi pengeluaran (Semua Waktu)</p>
+        </div>
 
-          <div class="space-y-4">
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1.5">
-                <span class="text-slate-600">Saldo Tabungan (blu)</span>
-                <span id="statBluAmount" class="text-cyan-600 font-bold">Rp 0</span>
-              </div>
-              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div id="barBlu" class="h-full bg-cyan-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-              </div>
-            </div>
+        <div class="flex items-center gap-2">
+          <button onclick="togglePrivacy()" class="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 text-slate-600 transition shrink-0" title="Sembunyikan/Tampilkan Nominal">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
 
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1.5">
-                <span id="statExpenseLabel" class="text-slate-600">Total Pengeluaran</span>
-                <span id="statExpenseAmount" class="text-rose-600 font-bold">Rp 0</span>
-              </div>
-              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div id="barExpense" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-              </div>
-            </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-400 hidden sm:inline">Periode:</span>
+            <select id="insightMonthFilter" onchange="setMonthFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-500 cursor-pointer">
+              <option value="ALL">Semua Waktu</option>
+            </select>
+          </div>
+        </div>
+      </section>
 
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1.5">
-                <span class="text-slate-600">Sisa Pos Gaji (myBCA)</span>
-                <span id="statBcaAmount" class="text-indigo-600 font-bold">Rp 0</span>
-              </div>
-              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div id="barBca" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+      <!-- TINGKAT 1: 3 KARTU INDIKATOR UTAMA (APPLES-TO-APPLES) -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <!-- Kartu 1: Total Pemasukan -->
+        <div class="bg-white rounded-[24px] p-5 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">Total Pemasukan</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <p id="insTotalIncome" class="text-xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight">+Rp 0</p>
+            <p id="insIncomeCount" class="text-[11px] text-slate-400 font-medium mt-1">0 transaksi masuk</p>
+          </div>
+        </div>
+
+        <!-- Kartu 2: Total Pengeluaran -->
+        <div class="bg-white rounded-[24px] p-5 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">Total Pengeluaran</span>
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <p id="insTotalExpense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight">-Rp 0</p>
+            <p id="insExpenseCount" class="text-[11px] text-slate-400 font-medium mt-1">0 transaksi keluar</p>
+          </div>
+        </div>
+
+        <!-- Kartu 3: Selisih Bersih (Net Cash Flow) -->
+        <div class="bg-white rounded-[24px] p-5 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-500">Selisih Bersih</span>
+            <span id="insNetBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">Seimbang</span>
+          </div>
+          <div class="mt-3">
+            <p id="insNetFlow" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Rp 0</p>
+            <p id="insSavingRate" class="text-[11px] text-slate-400 font-medium mt-1">Rasio hemat: —</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TINGKAT 2: GRAFIK VISUAL INTI (2 KOLOM SEJAJAR) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Kolom Kiri: Diagram Donat Pos Pengeluaran -->
+        <div class="lg:col-span-5 bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Pos Pengeluaran</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Proporsi belanja berdasarkan kategori</p>
+
+            <!-- Canvas Donut Chart dengan Total di Tengah -->
+            <div id="donutWrapper" class="relative h-52 my-5 flex items-center justify-center">
+              <canvas id="expenseDonutChart"></canvas>
+              <div id="donutCenterLabel" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Keluar</span>
+                <span id="donutCenterAmount" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate max-w-full">Rp 0</span>
               </div>
             </div>
           </div>
 
-          <div id="insightBox" class="mt-6 p-4 rounded-2xl bg-brand-50 text-brand-700 text-xs font-medium leading-relaxed">
-            Memuat analisis keuanganmu...
+          <!-- Daftar Rincian Kategori Terurut -->
+          <div id="categoryBreakdown" class="space-y-3 pt-2 border-t border-slate-100">
+            <p class="text-xs text-slate-400 text-center py-4">Belum ada catatan pengeluaran pada periode ini.</p>
           </div>
-        </section>
+        </div>
 
-        <!-- Pengeluaran per Kategori -->
-        <section class="bg-white rounded-[28px] p-6 border border-slate-200/60 shadow-sm">
-          <h2 class="text-base font-bold text-slate-900">Pos Pengeluaran</h2>
-          <p class="text-xs text-slate-400 mb-5">Ke mana saja uang harianmu pergi</p>
-          <div id="categoryBreakdown" class="space-y-3.5">
-            <p class="text-xs text-slate-400">Belum ada data pengeluaran.</p>
+        <!-- Kolom Kanan: Grafik Batang Pemasukan vs Pengeluaran -->
+        <div class="lg:col-span-7 bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Pemasukan vs. Pengeluaran</h3>
+                <p id="barChartSubtitle" class="text-xs text-slate-400 mt-0.5">Perbandingan arus kas bulanan</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-bold">
+                <span class="inline-flex items-center gap-1.5 text-slate-600">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Masuk
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-slate-600">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Keluar
+                </span>
+              </div>
+            </div>
+
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="cashflowBarChart"></canvas>
+            </div>
           </div>
-        </section>
-      </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span id="barChartFootNote">Menampilkan tren periode aktif</span>
+            <span>Sentuh batang untuk detail nominal</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TINGKAT 3: KOMPOSISI ASET & AKTIVITAS KANTONG -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+
+        <!-- Kolom Kiri: Proporsi Pocket vs Saving -->
+        <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Komposisi Aset Saat Ini</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Pembagian dana <span class="font-semibold text-brand-600">Pocket</span> vs <span class="font-semibold text-sky-600">Saving</span></p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-[10px] font-bold text-slate-500">Real-Time</span>
+            </div>
+
+            <!-- Bilah Segmen Horizontal Pocket vs Saving -->
+            <div class="mt-5">
+              <div class="flex justify-between text-xs font-extrabold mb-2">
+                <span id="pctPocketLabel" class="text-brand-600">Pocket 0%</span>
+                <span id="pctSavingLabel" class="text-sky-600">Saving 0%</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex gap-0.5 p-0.5">
+                <div id="barPocketShare" class="h-full bg-brand-600 rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                <div id="barSavingShare" class="h-full bg-sky-500 rounded-r-full transition-all duration-500" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <!-- Ringkasan Nominal Pocket & Saving -->
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div class="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-100">
+                <p class="text-[11px] font-bold text-brand-700">Pocket (Harian)</p>
+                <p id="insPocketTotal" class="text-sm font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+                <p id="insPocketWallets" class="text-[10px] text-slate-500 truncate mt-0.5">SeaBank, GoPay, Tunai</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
+                <p class="text-[11px] font-bold text-sky-700">Saving (Simpanan)</p>
+                <p id="insSavingTotal" class="text-sm font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+                <p id="insSavingWallets" class="text-[10px] text-slate-500 truncate mt-0.5">myBCA, blu</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rincian Porsi 5 Dompet -->
+          <div id="walletShareList" class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Aktivitas Kantong & Evaluasi Otomatis -->
+        <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/60 shadow-xs flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Aktivitas Kantong &amp; Evaluasi</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Dompet paling aktif dan catatan arus kasmu</p>
+
+            <!-- Sorotan Kantong Paling Aktif -->
+            <div id="mostActiveWalletCard" class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="activeWalletIconBox" class="w-11 h-11 rounded-2xl bg-white border border-slate-200/70 flex items-center justify-center p-1.5 shrink-0">
+                  <span class="text-lg">💳</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Kantong Paling Aktif</span>
+                  <p id="activeWalletName" class="text-sm font-extrabold text-slate-900 truncate">—</p>
+                  <p id="activeWalletStats" class="text-[11px] text-slate-500 truncate">Belum ada aktivitas</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span id="activeWalletCountBadge" class="inline-block px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-xs font-extrabold text-slate-800">0x</span>
+              </div>
+            </div>
+
+            <!-- Frekuensi Transaksi per Kantong -->
+            <div id="walletActivityChips" class="flex flex-wrap gap-1.5 mt-3">
+              <!-- Diisi otomatis via JS -->
+            </div>
+          </div>
+
+          <!-- Kotak Evaluasi Otomatis -->
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <p class="text-xs font-bold text-slate-700 mb-2.5 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+              Catatan Evaluasi Periode Ini
+            </p>
+            <ul id="smartInsightList" class="space-y-2 text-xs text-slate-600 leading-relaxed bg-brand-50/60 border border-brand-100/80 rounded-2xl p-4">
+              <li>Memuat analisis keuanganmu...</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
     </div>
 
   </main>
@@ -293,12 +457,12 @@
       </svg>
     </button>
 
-    <button onclick="switchTab('analytics')" id="nav-mob-analytics" class="flex flex-col items-center gap-1 text-slate-400 font-semibold text-[11px]">
+    <button onclick="switchTab('insight')" id="nav-mob-insight" class="flex flex-col items-center gap-1 text-slate-400 font-semibold text-[11px]">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
       </svg>
-      <span>Analitik</span>
+      <span>Insight</span>
     </button>
   </nav>
 
@@ -400,6 +564,11 @@
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
+    const BULAN_SHORT = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ];
+
     const CATEGORY_OPTIONS = {
       Pengeluaran: [
         "Makan & Minum",
@@ -424,15 +593,29 @@
       ]
     };
 
+    const DONUT_COLORS = [
+      "#7C3AED", // Ungu Brand
+      "#F43F5E", // Coral Rose
+      "#0EA5E9", // Biru Langit
+      "#F59E0B", // Amber Hangat
+      "#10B981", // Hijau Zamrud
+      "#6366F1", // Indigo
+      "#EC4899", // Magenta
+      "#64748B"  // Slate
+    ];
+
     let appData = null;
+    let currentTab = "home";
     let balanceMode = "siap";
     let hideBalance = false;
     let filterType = "ALL";
     let filterWallet = "ALL";
-    let filterMonth = "ALL"; // Default langsung ke "Semua Waktu"
+    let filterMonth = "ALL";
     let formType = "Pengeluaran";
     let editingRowNumber = null;
     let deletingRowNumber = null;
+    let donutChartInstance = null;
+    let barChartInstance = null;
 
     const walletStyles = {
       myBCA: {
@@ -497,6 +680,14 @@
       const year = parts[0];
       const monthIdx = parseInt(parts[1], 10) - 1;
       return `${BULAN_ID[monthIdx] || parts[1]} ${year}`;
+    }
+
+    function formatShortMonth(ymStr) {
+      const parts = ymStr.split("-");
+      if (parts.length < 2) return ymStr;
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const shortYear = parts[0].slice(-2);
+      return `${BULAN_SHORT[monthIdx] || parts[1]} '${shortYear}`;
     }
 
     function getTodayLocal() {
@@ -574,7 +765,6 @@
     }
 
     function populateMonthDropdown() {
-      const select = document.getElementById("monthFilter");
       const currentMonth = getTodayLocal().slice(0, 7);
       const monthSet = new Set([currentMonth]);
 
@@ -585,16 +775,29 @@
       });
 
       const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-
-      select.innerHTML = `<option value="ALL">Semua Waktu</option>` + sortedMonths.map(m =>
+      const optionsHtml = `<option value="ALL">Semua Waktu</option>` + sortedMonths.map(m =>
         `<option value="${m}">${formatIndoMonth(m)}</option>`
       ).join("");
 
-      select.value = filterMonth;
+      const homeSelect = document.getElementById("monthFilter");
+      const insightSelect = document.getElementById("insightMonthFilter");
+
+      if (homeSelect) {
+        homeSelect.innerHTML = optionsHtml;
+        homeSelect.value = filterMonth;
+      }
+      if (insightSelect) {
+        insightSelect.innerHTML = optionsHtml;
+        insightSelect.value = filterMonth;
+      }
     }
 
     function setMonthFilter(val) {
       filterMonth = val;
+      const homeSelect = document.getElementById("monthFilter");
+      const insightSelect = document.getElementById("insightMonthFilter");
+      if (homeSelect) homeSelect.value = val;
+      if (insightSelect) insightSelect.value = val;
       renderAll();
     }
 
@@ -609,7 +812,9 @@
       renderBalanceCard();
       renderWallets();
       renderTransactions();
-      renderAnalytics();
+      if (currentTab === "insight") {
+        renderInsight();
+      }
     }
 
     function setBalanceMode(mode) {
@@ -802,80 +1007,455 @@
       }).join("");
     }
 
-    function renderAnalytics() {
-      const bluWallet = appData.wallets.find(w => w.dompet === "blu") || { saldoSekarang: 0 };
-      const bcaWallet = appData.wallets.find(w => w.dompet === "myBCA") || { saldoSekarang: 0 };
+    // =========================================================
+    // HALAMAN INSIGHT (3-TIER PYRAMID ARCHITECTURE)
+    // =========================================================
+    function renderInsight() {
+      if (!appData) return;
       const periodTxs = getMonthFilteredTransactions();
+      const periodLabel = filterMonth === "ALL" ? "Semua Waktu" : formatIndoMonth(filterMonth);
 
-      let expense = 0;
-      periodTxs.filter(t => t.jenis === "Pengeluaran").forEach(t => expense += t.nominal);
-      const maxVal = Math.max(bluWallet.saldoSekarang, bcaWallet.saldoSekarang, expense, 1);
+      document.getElementById("insightPeriodSubtitle").textContent =
+        `Ringkasan arus kas & distribusi pengeluaran (${periodLabel})`;
 
-      const periodLabel = filterMonth === "ALL" ? "Total Pengeluaran" : `Pengeluaran (${formatIndoMonth(filterMonth)})`;
-      document.getElementById("statExpenseLabel").textContent = periodLabel;
-      document.getElementById("statBluAmount").textContent = formatRp(bluWallet.saldoSekarang);
-      document.getElementById("statExpenseAmount").textContent = formatRp(expense);
-      document.getElementById("statBcaAmount").textContent = formatRp(bcaWallet.saldoSekarang);
+      // --- TINGKAT 1: 3 KARTU INDIKATOR UTAMA ---
+      let totalIncome = 0, incomeCount = 0;
+      let totalExpense = 0, expenseCount = 0;
 
-      document.getElementById("barBlu").style.width = `${Math.round((bluWallet.saldoSekarang / maxVal) * 100)}%`;
-      document.getElementById("barExpense").style.width = `${Math.round((expense / maxVal) * 100)}%`;
-      document.getElementById("barBca").style.width = `${Math.round((bcaWallet.saldoSekarang / maxVal) * 100)}%`;
-
-      const insight = document.getElementById("insightBox");
-      if (bluWallet.saldoSekarang >= expense) {
-        insight.textContent = `✨ Mantap! Saldo tabungan di blu (${formatRp(bluWallet.saldoSekarang)}) masih lebih besar daripada pengeluaran pada periode ini.`;
-      } else {
-        insight.textContent = `💡 Pengeluaran periode ini (${formatRp(expense)}) melampaui saldo tabungan blu saat ini. Yuk jaga rem jajan harian!`;
-      }
-
-      const catMap = {};
-      let totalExp = 0;
-      periodTxs.filter(t => t.jenis === "Pengeluaran").forEach(t => {
-        catMap[t.kategori] = (catMap[t.kategori] || 0) + t.nominal;
-        totalExp += t.nominal;
+      periodTxs.forEach(t => {
+        if (t.jenis === "Pemasukan") {
+          totalIncome += t.nominal;
+          incomeCount++;
+        } else if (t.jenis === "Pengeluaran") {
+          totalExpense += t.nominal;
+          expenseCount++;
+        }
       });
 
-      const catContainer = document.getElementById("categoryBreakdown");
-      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-      if (entries.length === 0) {
-        catContainer.innerHTML = `<p class="text-xs text-slate-400">Belum ada catatan pengeluaran pada periode ini.</p>`;
-        return;
+      const netFlow = totalIncome - totalExpense;
+      document.getElementById("insTotalIncome").textContent = hideBalance
+        ? "+Rp ••••••"
+        : `+Rp ${totalIncome.toLocaleString("id-ID")}`;
+      document.getElementById("insIncomeCount").textContent = `${incomeCount} transaksi masuk`;
+
+      document.getElementById("insTotalExpense").textContent = hideBalance
+        ? "-Rp ••••••"
+        : `-Rp ${totalExpense.toLocaleString("id-ID")}`;
+      document.getElementById("insExpenseCount").textContent = `${expenseCount} transaksi keluar`;
+
+      const netEl = document.getElementById("insNetFlow");
+      const badgeEl = document.getElementById("insNetBadge");
+      const rateEl = document.getElementById("insSavingRate");
+
+      if (hideBalance) {
+        netEl.textContent = "Rp ••••••";
+      } else if (netFlow > 0) {
+        netEl.textContent = `+Rp ${netFlow.toLocaleString("id-ID")}`;
+      } else if (netFlow < 0) {
+        netEl.textContent = `-Rp ${Math.abs(netFlow).toLocaleString("id-ID")}`;
+      } else {
+        netEl.textContent = "Rp 0";
       }
 
-      catContainer.innerHTML = entries.map(([cat, val]) => {
-        const pct = Math.round((val / totalExp) * 100);
-        return `
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-700">${cat} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
-              <span class="text-slate-900 font-bold">${formatRp(val)}</span>
+      if (netFlow > 0) {
+        netEl.className = "text-xl sm:text-2xl font-extrabold text-emerald-600 tracking-tight";
+        badgeEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/70";
+        badgeEl.textContent = "Surplus";
+      } else if (netFlow < 0) {
+        netEl.className = "text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight";
+        badgeEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200/70";
+        badgeEl.textContent = "Defisit";
+      } else {
+        netEl.className = "text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight";
+        badgeEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600";
+        badgeEl.textContent = "Seimbang";
+      }
+
+      if (totalIncome > 0) {
+        const savingRate = Math.round(((totalIncome - totalExpense) / totalIncome) * 100);
+        rateEl.textContent = savingRate >= 0
+          ? `Rasio hemat: ${savingRate}% dari pemasukan`
+          : `Pengeluaran ${Math.abs(savingRate)}% di atas pemasukan`;
+      } else {
+        rateEl.textContent = "Belum ada pemasukan tercatat";
+      }
+
+      // --- TINGKAT 2A: DIAGRAM DONAT POS PENGELUARAN ---
+      const catMap = {};
+      periodTxs.filter(t => t.jenis === "Pengeluaran").forEach(t => {
+        catMap[t.kategori] = (catMap[t.kategori] || 0) + t.nominal;
+      });
+
+      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById("donutCenterAmount").textContent = formatRp(totalExpense);
+
+      const catContainer = document.getElementById("categoryBreakdown");
+      if (entries.length === 0) {
+        catContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada catatan pengeluaran pada periode ini.</p>`;
+      } else {
+        catContainer.innerHTML = entries.map(([cat, val], idx) => {
+          const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
+          const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs font-semibold mb-1 gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
+                  <span class="text-slate-700 truncate">${cat}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-500 shrink-0">${pct}%</span>
+                </div>
+                <span class="text-slate-900 font-bold shrink-0">${formatRp(val)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${color}"></div>
+              </div>
             </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-brand-600 rounded-full" style="width: ${pct}%"></div>
+          `;
+        }).join("");
+      }
+
+      renderDonutChart(entries);
+
+      // --- TINGKAT 2B: GRAFIK BATANG PEMASUKAN VS PENGELUARAN ---
+      renderCashflowBarChart(periodTxs);
+
+      // --- TINGKAT 3A: KOMPOSISI ASET (POCKET VS SAVING) ---
+      const { saldoSiapPakai, saldoTerkunci, totalSemua } = appData.summary;
+      const safeTotal = Math.max(totalSemua, 1);
+      const pctPocket = totalSemua > 0 ? Math.round((saldoSiapPakai / safeTotal) * 100) : 0;
+      const pctSaving = totalSemua > 0 ? Math.max(0, 100 - pctPocket) : 0;
+
+      document.getElementById("pctPocketLabel").textContent = `Pocket ${pctPocket}%`;
+      document.getElementById("pctSavingLabel").textContent = `Saving ${pctSaving}%`;
+      document.getElementById("barPocketShare").style.width = totalSemua > 0 ? `${pctPocket}%` : "50%";
+      document.getElementById("barSavingShare").style.width = totalSemua > 0 ? `${pctSaving}%` : "50%";
+
+      const pocketWallets = appData.wallets.filter(w => w.tipe === "Siap Pakai");
+      const savingWallets = appData.wallets.filter(w => w.tipe !== "Siap Pakai");
+
+      document.getElementById("insPocketTotal").textContent = formatRp(saldoSiapPakai);
+      document.getElementById("insSavingTotal").textContent = formatRp(saldoTerkunci);
+      document.getElementById("insPocketWallets").textContent = pocketWallets.map(w => w.dompet).join(", ") || "—";
+      document.getElementById("insSavingWallets").textContent = savingWallets.map(w => w.dompet).join(", ") || "—";
+
+      const sortedWallets = [...appData.wallets].sort((a, b) => b.saldoSekarang - a.saldoSekarang);
+      document.getElementById("walletShareList").innerHTML = sortedWallets.map(w => {
+        const wPct = totalSemua > 0 ? Math.round((w.saldoSekarang / safeTotal) * 100) : 0;
+        const isPocket = w.tipe === "Siap Pakai";
+        const st = walletStyles[w.dompet] || { img: `${w.dompet.toLowerCase()}.png`, fallbackIcon: "💳" };
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center p-0.5 shrink-0 overflow-hidden">
+                <img src="${st.img}" alt="${w.dompet}" class="w-full h-full object-contain rounded-sm" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                <span style="display:none" class="text-xs">${st.fallbackIcon}</span>
+              </div>
+              <span class="font-bold text-slate-700 truncate">${w.dompet}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md ${isPocket ? 'bg-brand-50 text-brand-600' : 'bg-sky-50 text-sky-600'}">${isPocket ? 'Pocket' : 'Saving'}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold text-slate-800">${formatRp(w.saldoSekarang)}</span>
+              <span class="text-[10px] font-semibold text-slate-400 w-8 text-right">${wPct}%</span>
             </div>
           </div>
         `;
       }).join("");
+
+      // --- TINGKAT 3B: AKTIVITAS KANTONG & EVALUASI OTOMATIS ---
+      const activityMap = {};
+      periodTxs.forEach(t => {
+        if (t.jenis === "Pengeluaran" && t.dari && t.dari !== "Luar") {
+          if (!activityMap[t.dari]) activityMap[t.dari] = { count: 0, outflow: 0 };
+          activityMap[t.dari].count++;
+          activityMap[t.dari].outflow += t.nominal;
+        } else if (t.jenis === "Pemasukan" && t.ke && t.ke !== "Luar") {
+          if (!activityMap[t.ke]) activityMap[t.ke] = { count: 0, outflow: 0 };
+          activityMap[t.ke].count++;
+        } else if (t.jenis === "Transfer") {
+          if (t.dari && t.dari !== "Luar") {
+            if (!activityMap[t.dari]) activityMap[t.dari] = { count: 0, outflow: 0 };
+            activityMap[t.dari].count++;
+          }
+        }
+      });
+
+      const activeEntries = Object.entries(activityMap).sort((a, b) => b[1].count - a[1].count);
+      const iconBox = document.getElementById("activeWalletIconBox");
+      const nameEl = document.getElementById("activeWalletName");
+      const statsEl = document.getElementById("activeWalletStats");
+      const countBadge = document.getElementById("activeWalletCountBadge");
+      const chipsContainer = document.getElementById("walletActivityChips");
+
+      if (activeEntries.length === 0) {
+        iconBox.innerHTML = `<span class="text-lg">💳</span>`;
+        nameEl.textContent = "Belum Ada Aktivitas";
+        statsEl.textContent = "Catat transaksi untuk melihat statistik kantong";
+        countBadge.textContent = "0x";
+        chipsContainer.innerHTML = "";
+      } else {
+        const [topWallet, topStat] = activeEntries[0];
+        const st = walletStyles[topWallet] || { img: `${topWallet.toLowerCase()}.png`, fallbackIcon: "💳" };
+        iconBox.innerHTML = `
+          <img src="${st.img}" alt="${topWallet}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+          <span style="display:none" class="text-lg">${st.fallbackIcon}</span>
+        `;
+        nameEl.textContent = topWallet;
+        statsEl.textContent = topStat.outflow > 0
+          ? `Total keluar: ${formatRp(topStat.outflow)}`
+          : `Dipakai ${topStat.count} kali pada periode ini`;
+        countBadge.textContent = `${topStat.count}x`;
+
+        chipsContainer.innerHTML = activeEntries.map(([wName, stat]) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-semibold text-slate-600">
+            <span>${wName}</span>
+            <span class="font-extrabold text-slate-900">${stat.count}x</span>
+          </span>
+        `).join("");
+      }
+
+      // Evaluasi Otomatis (Smart Insights)
+      const insightList = document.getElementById("smartInsightList");
+      const notes = [];
+
+      if (totalIncome === 0 && totalExpense === 0) {
+        notes.push("Belum ada arus pemasukan maupun pengeluaran tercatat pada periode ini.");
+      } else {
+        if (netFlow > 0) {
+          notes.push(`Arus kas positif! Kamu berhasil menyisihkan <strong>${formatRp(netFlow)}</strong> lebih banyak daripada pengeluaran pada periode ini.`);
+        } else if (netFlow < 0) {
+          notes.push(`Pengeluaran melampaui pemasukan sebesar <strong>${formatRp(Math.abs(netFlow))}</strong>. Pertimbangkan mengerem pos jajan harian.`);
+        } else {
+          notes.push("Pemasukan dan pengeluaran berada di titik impas (Rp 0 selisih bersih).");
+        }
+
+        if (entries.length > 0 && totalExpense > 0) {
+          const [topCat, topCatVal] = entries[0];
+          const topCatPct = Math.round((topCatVal / totalExpense) * 100);
+          notes.push(`Pos terbesar berasal dari <strong>${topCat}</strong> sebesar <strong>${formatRp(topCatVal)}</strong> (${topCatPct}% dari total belanja).`);
+        }
+      }
+
+      insightList.innerHTML = notes.map(n => `
+        <li class="flex items-start gap-2">
+          <span class="text-brand-600 font-bold mt-0.5">•</span>
+          <span>${n}</span>
+        </li>
+      `).join("");
+    }
+
+    function renderDonutChart(entries) {
+      if (typeof Chart === "undefined") return;
+      const canvas = document.getElementById("expenseDonutChart");
+      if (!canvas) return;
+
+      if (donutChartInstance) {
+        donutChartInstance.destroy();
+        donutChartInstance = null;
+      }
+
+      const hasData = entries.length > 0;
+      const labels = hasData ? entries.map(e => e[0]) : ["Belum ada data"];
+      const values = hasData ? entries.map(e => e[1]) : [1];
+      const colors = hasData
+        ? entries.map((_, idx) => DONUT_COLORS[idx % DONUT_COLORS.length])
+        : ["#F1F5F9"];
+
+      donutChartInstance = new Chart(canvas, {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderWidth: hasData ? 3 : 0,
+            borderColor: "#FFFFFF",
+            hoverOffset: hasData ? 6 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "70%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: hasData,
+              backgroundColor: "#0F172A",
+              padding: 10,
+              cornerRadius: 12,
+              titleFont: { family: "Plus Jakarta Sans", size: 12, weight: "700" },
+              bodyFont: { family: "Plus Jakarta Sans", size: 12, weight: "600" },
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed || 0;
+                  return hideBalance ? " Rp ••••••" : ` Rp ${val.toLocaleString("id-ID")}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCashflowBarChart(periodTxs) {
+      if (typeof Chart === "undefined") return;
+      const canvas = document.getElementById("cashflowBarChart");
+      if (!canvas) return;
+
+      if (barChartInstance) {
+        barChartInstance.destroy();
+        barChartInstance = null;
+      }
+
+      let labels = [];
+      let incomeData = [];
+      let expenseData = [];
+
+      if (filterMonth === "ALL") {
+        // Kelompokkan per bulan (kronologis, maksimal 6 bulan terakhir agar proporsional)
+        document.getElementById("barChartSubtitle").textContent = "Perbandingan tren bulanan";
+        document.getElementById("barChartFootNote").textContent = "Menampilkan riwayat per bulan";
+
+        const monthMap = {};
+        periodTxs.forEach(t => {
+          if (!t.tanggal || t.tanggal.length < 7) return;
+          const ym = t.tanggal.slice(0, 7);
+          if (!monthMap[ym]) monthMap[ym] = { inc: 0, exp: 0 };
+          if (t.jenis === "Pemasukan") monthMap[ym].inc += t.nominal;
+          if (t.jenis === "Pengeluaran") monthMap[ym].exp += t.nominal;
+        });
+
+        const sortedYm = Object.keys(monthMap).sort((a, b) => a.localeCompare(b)).slice(-6);
+        if (sortedYm.length === 0) {
+          const cur = getTodayLocal().slice(0, 7);
+          labels = [formatShortMonth(cur)];
+          incomeData = [0];
+          expenseData = [0];
+        } else {
+          labels = sortedYm.map(m => formatShortMonth(m));
+          incomeData = sortedYm.map(m => monthMap[m].inc);
+          expenseData = sortedYm.map(m => monthMap[m].exp);
+        }
+      } else {
+        // Kelompokkan per pekan dalam bulan terpilih (Pekan 1 - Pekan 4)
+        document.getElementById("barChartSubtitle").textContent = `Perbandingan per pekan pada ${formatIndoMonth(filterMonth)}`;
+        document.getElementById("barChartFootNote").textContent = "Pekan 1 (1–7), Pekan 2 (8–14), Pekan 3 (15–21), Pekan 4 (22–akhir)";
+
+        labels = ["Pekan 1", "Pekan 2", "Pekan 3", "Pekan 4"];
+        incomeData = [0, 0, 0, 0];
+        expenseData = [0, 0, 0, 0];
+
+        periodTxs.forEach(t => {
+          if (!t.tanggal) return;
+          const parts = t.tanggal.split("-");
+          if (parts.length < 3) return;
+          const day = parseInt(parts[2], 10) || 1;
+          const weekIdx = Math.min(3, Math.floor((day - 1) / 7));
+          if (t.jenis === "Pemasukan") incomeData[weekIdx] += t.nominal;
+          if (t.jenis === "Pengeluaran") expenseData[weekIdx] += t.nominal;
+        });
+      }
+
+      barChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Pemasukan",
+              data: incomeData,
+              backgroundColor: "#10B981",
+              borderRadius: 8,
+              borderSkipped: false,
+              maxBarThickness: 28
+            },
+            {
+              label: "Pengeluaran",
+              data: expenseData,
+              backgroundColor: "#F43F5E",
+              borderRadius: 8,
+              borderSkipped: false,
+              maxBarThickness: 28
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: "index",
+            intersect: false
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0F172A",
+              padding: 10,
+              cornerRadius: 12,
+              titleFont: { family: "Plus Jakarta Sans", size: 12, weight: "700" },
+              bodyFont: { family: "Plus Jakarta Sans", size: 12, weight: "600" },
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.y || 0;
+                  return hideBalance
+                    ? ` ${ctx.dataset.label}: Rp ••••••`
+                    : ` ${ctx.dataset.label}: Rp ${val.toLocaleString("id-ID")}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: "#64748B",
+                font: { family: "Plus Jakarta Sans", size: 11, weight: "600" }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: "#F1F5F9" },
+              ticks: {
+                color: "#94A3B8",
+                font: { family: "Plus Jakarta Sans", size: 10, weight: "600" },
+                callback: (val) => {
+                  if (hideBalance) return "••••";
+                  if (val >= 1000000) return `${(val / 1000000).toFixed(val % 1000000 === 0 ? 0 : 1)} jt`;
+                  if (val >= 1000) return `${Math.round(val / 1000)} rb`;
+                  return val;
+                }
+              }
+            }
+          }
+        }
+      });
     }
 
     function switchTab(tab) {
+      currentTab = tab;
       const isHome = tab === "home";
       document.getElementById("view-home").classList.toggle("hidden", !isHome);
-      document.getElementById("view-analytics").classList.toggle("hidden", isHome);
+      document.getElementById("view-insight").classList.toggle("hidden", isHome);
 
       document.getElementById("nav-mob-home").className = isHome
         ? "flex flex-col items-center gap-1 text-brand-600 font-bold text-[11px]"
         : "flex flex-col items-center gap-1 text-slate-400 font-semibold text-[11px]";
-      document.getElementById("nav-mob-analytics").className = !isHome
+      document.getElementById("nav-mob-insight").className = !isHome
         ? "flex flex-col items-center gap-1 text-brand-600 font-bold text-[11px]"
         : "flex flex-col items-center gap-1 text-slate-400 font-semibold text-[11px]";
 
       document.getElementById("nav-desk-home").className = isHome
         ? "px-4 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
         : "px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition";
-      document.getElementById("nav-desk-analytics").className = !isHome
+      document.getElementById("nav-desk-insight").className = !isHome
         ? "px-4 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
         : "px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition";
+
+      if (!isHome) {
+        renderInsight();
+      }
     }
 
     function openAddModal() {
